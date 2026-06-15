@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Philosophy — Sui Discipulus</title>
+<style>
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+  }
+
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:rgba(51,65,85,1); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; color:rgba(51,65,85,1); }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    padding-bottom: 100px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: left;
+  }
+
+  h1 { text-align: center; }
+
+  button {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin: 10px;
+  }
+
+  button:hover { opacity: 0.8; }
+
+  .button-container {
+    text-align: center;
+    margin-top: 50px;
+  }
+</style>
+</head>
+<body>
+
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='learning.html'">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio" checked><span class="name">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='math.html'">Math</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='programming.html'">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='trading.html'">Trading</span></label>
+</div>
+
+<div class="content">
+  <h1>Philosophy</h1>
+  
+  <h2>What is Philosophy?</h2>
+  <p>
+    Philosophy comes from the Greek words "philo" (love) and "sophia" (wisdom), literally meaning "love of wisdom." 
+    It is the study of fundamental questions about existence, knowledge, values, reason, and the nature of reality. 
+    Philosophers ask questions like: What is the meaning of life? What is justice? How should we live?
+  </p>
+
+  <h2>History of Philosophy</h2>
+  <p>
+    <strong>Ancient Philosophy (600 BC - 500 AD):</strong> Started with pre-Socratic thinkers like Thales and Heraclitus, 
+    then evolved through Socrates, Plato, and Aristotle. These philosophers laid the foundation for Western thought.
+  </p>
+  <p>
+    <strong>Medieval Philosophy (500 - 1500 AD):</strong> Dominated by Christian thinkers like Augustine and Aquinas, 
+    blending faith with reason.
+  </p>
+  <p>
+    <strong>Modern Philosophy (1600 - 1800):</strong> Thinkers like Descartes, Hume, and Kant revolutionized thought 
+    with emphasis on reason and the scientific method.
+  </p>
+  <p>
+    <strong>Contemporary Philosophy (1900 - Present):</strong> Includes existentialism, pragmatism, and analytical philosophy, 
+    addressing modern dilemmas and ethics.
+  </p>
+
+  <h2>Major Branches</h2>
+  <ul>
+    <li><strong>Epistemology:</strong> Study of knowledge and how we know what we know</li>
+    <li><strong>Metaphysics:</strong> Study of reality and existence</li>
+    <li><strong>Ethics:</strong> Study of morality and how we should live</li>
+    <li><strong>Logic:</strong> Study of reasoning and argumentation</li>
+    <li><strong>Aesthetics:</strong> Study of beauty and art</li>
+  </ul>
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="button-container">
+  <a href="learning.html" style="text-decoration:none;">
+    <button>Home</button>
+  </a>
+</div>
+
+<script>
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+</script>
+
+</body>
+</html>

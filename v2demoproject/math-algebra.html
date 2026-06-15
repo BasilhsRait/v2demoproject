@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Algebra — Sui Discipulus</title>
+<style>
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+  }
+
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:rgba(51,65,85,1); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; color:rgba(51,65,85,1); }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    padding-bottom: 100px;
+    font-family: Arial, sans-serif;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: left;
+    line-height: 1.8;
+  }
+
+  h1, h2 { text-align: center; }
+
+  h2 { margin-top: 40px; border-bottom: 3px solid var(--text); padding-bottom: 10px; }
+
+  .lesson-section {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 10px;
+    margin: 25px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .example-box {
+    background: var(--topbar-bg);
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-family: 'Courier New', monospace;
+    border-left: 5px solid var(--text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .flashcard-section {
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 3px solid var(--text);
+  }
+
+  .mode-selector {
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .mode-btn {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+
+  .mode-btn.active {
+    opacity: 1;
+  }
+
+  .mode-btn:not(.active) {
+    opacity: 0.5;
+  }
+
+  .flashcard-container {
+    perspective: 1000px;
+    max-width: 600px;
+    margin: 40px auto;
+  }
+
+  .flashcard {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .flashcard-content {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .flashcard-progress {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 16px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 600px;
+    margin: 10px auto;
+    height: 30px;
+    background: var(--topbar-bg);
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-correct {
+    background: #22c55e;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .progress-wrong {
+    background: #ef4444;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .flashcard-buttons {
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .flashcard-buttons button {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+
+  .flashcard-buttons button:hover {
+    opacity: 0.8;
+  }
+
+  .button-container {
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  button {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin: 10px;
+  }
+
+  button:hover { opacity: 0.8; }
+
+  .stats {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px auto;
+    max-width: 600px;
+    text-align: center;
+  }
+
+  .stat-item {
+    display: inline-block;
+    margin: 10px 15px;
+  }
+
+  .stat-number {
+    font-size: 28px;
+    font-weight: 600;
+    color: #22c55e;
+  }
+
+  .stat-label {
+    font-size: 14px;
+    color: #666;
+  }
+
+  ul, ol {
+    text-align: left;
+    margin: 15px 0;
+  }
+
+  li {
+    margin: 10px 0;
+  }
+
+  .highlight {
+    background: rgba(255, 193, 7, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='learning.html'">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='philosophy.html'">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio" checked><span class="name" onclick="window.location.href='math.html'">Math</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='programming.html'">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='trading.html'">Trading</span></label>
+</div>
+
+<div class="content">
+  <h1>📊 Algebra — The Complete Comprehensive Guide</h1>
+  
+  <div class="lesson-section">
+    <h2>Introduction to Algebra</h2>
+    <p>
+      Algebra is one of the most fundamental branches of mathematics. It extends arithmetic by introducing variables, 
+      which are symbols that represent unknown numbers or quantities that can change. The term "algebra" comes from the 
+      Arabic word "al-jabr," which means "reunion of broken parts." This ancient discipline originated in the Islamic Golden Age 
+      and has become essential to virtually every field of science, engineering, economics, and technology.
+    </p>
+    <p>
+      Unlike arithmetic, which deals with concrete numbers (2, 5, 100, etc.), algebra allows us to work with abstract representations. 
+      This abstraction is powerful because it enables us to solve general problems that apply to many specific situations. 
+      For example, instead of solving "what number plus 3 equals 8?" multiple times, algebra lets us solve the general equation 
+      x + 3 = 8 once, and then apply the solution method to countless similar problems.
+    </p>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Variables, Constants, and Expressions</h2>
+    <p>
+      In algebra, we work with three fundamental building blocks: <span class="highlight">variables</span>, <span class="highlight">constants</span>, 
+      and <span class="highlight">expressions</span>.
+    </p>
+    <p>
+      <strong>Variables:</strong> These are symbols (usually letters like x, y, z, a, b, etc.) that represent unknown or changing values. 
+      For example, in the expression "x + 5," the x is a variable that could represent any number.
+    </p>
+    <p>
+      <strong>Constants:</strong> These are fixed numbers that don't change. In the expression "x + 5," the numbers 1 and 5 are constants.
+    </p>
+    <p>
+      <strong>Coefficients:</strong> These are numbers that multiply variables. In "3x," the 3 is the coefficient of x. 
+      A coefficient tells us "how many" of that variable we have.
+    </p>
+    <p>
+      <strong>Algebraic Expressions:</strong> These are combinations of variables, constants, and operations (addition, subtraction, 
+      multiplication, division). They don't have an equals sign.
+    </p>
+    <div class="example-box">
+Examples of Algebraic Expressions:
+  
+  Simple expressions:
+  - x + 5
+  - 3y - 2
+  - 2a + 3b
+  
+  More complex expressions:
+  - 2x² + 5x - 3
+  - (a + b)(a - b)
+  - √(x² + y²)
+  
+  In the expression 2x² + 5x - 3:
+  - 2x² is a term with coefficient 2 and variable x²
+  - 5x is a term with coefficient 5 and variable x
+  - -3 is a constant term
+  - The degree of the expression is 2 (highest power)
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Solving Linear Equations</h2>
+    <p>
+      A linear equation is an equation where the highest power of any variable is 1. The goal of solving an equation 
+      is to find all value(s) of the variable that make the equation true. These values are called <span class="highlight">solutions</span> 
+      or <span class="highlight">roots</span>.
+    </p>
+    <p>
+      The fundamental principle of equation solving is to maintain balance. Whatever operation you perform on one side 
+      of the equation, you must perform on the other side. Think of an equation as a balanced scale—if you add or remove 
+      weight from one side, you must do the same to the other side to keep it balanced.
+    </p>
+    <div class="example-box">
+Example 1: Solve 3x + 5 = 20
+
+Step 1: Subtract 5 from both sides
+  3x + 5 - 5 = 20 - 5
+  3x = 15
+
+Step 2: Divide both sides by 3
+  3x ÷ 3 = 15 ÷ 3
+  x = 5
+
+Verification: 3(5) + 5 = 15 + 5 = 20 ✓
+
+Example 2: Solve 2(x + 3) = 14
+
+Step 1: Distribute the 2
+  2x + 6 = 14
+
+Step 2: Subtract 6 from both sides
+  2x = 8
+
+Step 3: Divide both sides by 2
+  x = 4
+
+Verification: 2(4 + 3) = 2(7) = 14 ✓
+
+Example 3: Solve 2x - 7 = x + 3
+
+Step 1: Subtract x from both sides
+  2x - x - 7 = x - x + 3
+  x - 7 = 3
+
+Step 2: Add 7 to both sides
+  x = 10
+
+Verification: 2(10) - 7 = 20 - 7 = 13, and 10 + 3 = 13 ✓
+    </div>
+    <p>
+      When solving equations, remember these key operations:
+    </p>
+    <ul>
+      <li><strong>Inverse of addition is subtraction:</strong> If you have +5, subtract 5 from both sides</li>
+      <li><strong>Inverse of subtraction is addition:</strong> If you have -3, add 3 to both sides</li>
+      <li><strong>Inverse of multiplication is division:</strong> If you have ×4, divide both sides by 4</li>
+      <li><strong>Inverse of division is multiplication:</strong> If you have ÷2, multiply both sides by 2</li>
+    </ul>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Quadratic Equations and the Quadratic Formula</h2>
+    <p>
+      A quadratic equation is an equation where the highest power of the variable is 2. The standard form of a quadratic 
+      equation is <span class="highlight">ax² + bx + c = 0</span>, where a, b, and c are constants and a ≠ 0 (otherwise it wouldn't be quadratic).
+    </p>
+    <p>
+      Quadratic equations are important because they appear frequently in applications: calculating projectile motion in physics, 
+      optimizing profit in business, and many engineering problems involve quadratic relationships.
+    </p>
+    <p>
+      There are three main methods to solve quadratic equations:
+    </p>
+    <p>
+      <strong>Method 1: Factoring</strong> - This works when the quadratic can be factored into two binomials. 
+      We use the Zero Product Property: if (a)(b) = 0, then either a = 0 or b = 0.
+    </p>
+    <div class="example-box">
+Solve: x² - 5x + 6 = 0
+
+Factor the left side:
+  (x - 2)(x - 3) = 0
+
+Apply Zero Product Property:
+  x - 2 = 0  or  x - 3 = 0
+  x = 2  or  x = 3
+
+Verification:
+  When x = 2: (2)² - 5(2) + 6 = 4 - 10 + 6 = 0 ✓
+  When x = 3: (3)² - 5(3) + 6 = 9 - 15 + 6 = 0 ✓
+    </div>
+    <p>
+      <strong>Method 2: Completing the Square</strong> - This method involves rearranging the equation to create a perfect 
+      square trinomial, then taking the square root of both sides.
+    </p>
+    <div class="example-box">
+Solve: x² + 6x + 5 = 0
+
+Step 1: Move the constant to the right side
+  x² + 6x = -5
+
+Step 2: Complete the square
+  Take half of the coefficient of x: 6/2 = 3
+  Square it: 3² = 9
+  Add to both sides: x² + 6x + 9 = -5 + 9
+  
+Step 3: Factor and simplify
+  (x + 3)² = 4
+  
+Step 4: Take square root of both sides
+  x + 3 = ±2
+  
+Step 5: Solve for x
+  x + 3 = 2  or  x + 3 = -2
+  x = -1  or  x = -5
+
+Verification:
+  When x = -1: (-1)² + 6(-1) + 5 = 1 - 6 + 5 = 0 ✓
+  When x = -5: (-5)² + 6(-5) + 5 = 25 - 30 + 5 = 0 ✓
+    </div>
+    <p>
+      <strong>Method 3: The Quadratic Formula</strong> - This is the most general method that works for ANY quadratic equation. 
+      The formula is derived by completing the square on the general form ax² + bx + c = 0.
+    </p>
+    <div class="example-box">
+The Quadratic Formula:
+  x = (-b ± √(b² - 4ac)) / (2a)
+
+Where we use the general form: ax² + bx + c = 0
+
+The expression b² - 4ac is called the DISCRIMINANT and tells us:
+  - If discriminant > 0: Two different real solutions
+  - If discriminant = 0: One repeated real solution
+  - If discriminant < 0: No real solutions (two complex solutions)
+
+Example: Solve 2x² + 5x + 3 = 0
+
+Identify: a = 2, b = 5, c = 3
+
+Calculate the discriminant:
+  b² - 4ac = (5)² - 4(2)(3) = 25 - 24 = 1
+
+Apply the formula:
+  x = (-5 ± √1) / (2(2))
+  x = (-5 ± 1) / 4
+  
+  x = (-5 + 1) / 4  or  x = (-5 - 1) / 4
+  x = -4/4  or  x = -6/4
+  x = -1  or  x = -3/2
+
+Verification:
+  When x = -1: 2(-1)² + 5(-1) + 3 = 2 - 5 + 3 = 0 ✓
+  When x = -3/2: 2(-3/2)² + 5(-3/2) + 3 = 2(9/4) - 15/2 + 3 = 9/2 - 15/2 + 6/2 = 0 ✓
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Systems of Equations</h2>
+    <p>
+      A system of equations consists of two or more equations with two or more variables. The solution is the set of values 
+      that satisfy ALL equations in the system simultaneously. Systems appear frequently in real-world applications, such as:
+    </p>
+    <ul>
+      <li>Finding the intersection point of two lines in GPS navigation</li>
+      <li>Balancing chemical equations in chemistry</li>
+      <li>Solving network flow problems in computer science</li>
+      <li>Analyzing break-even points in business</li>
+    </ul>
+    <p>
+      <strong>Method 1: Substitution</strong> - Solve one equation for a variable, then substitute that expression into the other equation.
+    </p>
+    <div class="example-box">
+System:
+  2x + y = 7        ... (1)
+  x - y = 2         ... (2)
+
+Step 1: Solve equation (2) for y
+  x - y = 2
+  y = x - 2
+
+Step 2: Substitute into equation (1)
+  2x + (x - 2) = 7
+  3x - 2 = 7
+  3x = 9
+  x = 3
+
+Step 3: Find y using y = x - 2
+  y = 3 - 2 = 1
+
+Step 4: Verify
+  Equation (1): 2(3) + 1 = 6 + 1 = 7 ✓
+  Equation (2): 3 - 1 = 2 ✓
+
+Solution: (3, 1)
+    </div>
+    <p>
+      <strong>Method 2: Elimination</strong> - Multiply one or both equations by constants so that when added or subtracted, 
+      one variable is eliminated.
+    </p>
+    <div class="example-box">
+System:
+  2x + 3y = 12      ... (1)
+  4x - 3y = 6       ... (2)
+
+Notice that the y coefficients are opposites (3 and -3).
+So we can add the equations directly:
+
+Step 1: Add equations (1) and (2)
+  (2x + 3y) + (4x - 3y) = 12 + 6
+  6x = 18
+  x = 3
+
+Step 2: Substitute x = 3 into equation (1)
+  2(3) + 3y = 12
+  6 + 3y = 12
+  3y = 6
+  y = 2
+
+Step 3: Verify
+  Equation (1): 2(3) + 3(2) = 6 + 6 = 12 ✓
+  Equation (2): 4(3) - 3(2) = 12 - 6 = 6 ✓
+
+Solution: (3, 2)
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Polynomials and Operations</h2>
+    <p>
+      A polynomial is an expression containing one or more terms, where each term consists of a coefficient multiplied by 
+      a variable raised to a non-negative integer power. The degree of a polynomial is the highest power of the variable.
+    </p>
+    <p>
+      <strong>Classification of Polynomials:</strong>
+    </p>
+    <ul>
+      <li><strong>Monomial:</strong> One term, e.g., 5x²</li>
+      <li><strong>Binomial:</strong> Two terms, e.g., 3x + 4</li>
+      <li><strong>Trinomial:</strong> Three terms, e.g., x² + 5x + 6</li>
+      <li><strong>Polynomial:</strong> Any number of terms</li>
+    </ul>
+    <p>
+      <strong>Adding and Subtracting Polynomials:</strong> Combine like terms (terms with the same variable and exponent).
+    </p>
+    <div class="example-box">
+Example 1: Add (2x² + 3x - 5) + (x² - 2x + 8)
+
+Combine like terms:
+  x² terms: 2x² + x² = 3x²
+  x terms: 3x - 2x = x
+  Constants: -5 + 8 = 3
+  
+Result: 3x² + x + 3
+
+Example 2: Subtract (4x² + 6x - 3) - (2x² + x + 1)
+
+Distribute the negative sign:
+  (4x² + 6x - 3) + (-2x² - x - 1)
+
+Combine like terms:
+  x² terms: 4x² - 2x² = 2x²
+  x terms: 6x - x = 5x
+  Constants: -3 - 1 = -4
+  
+Result: 2x² + 5x - 4
+    </div>
+    <p>
+      <strong>Multiplying Polynomials:</strong> Use the distributive property (FOIL for binomials, or distribute each term).
+    </p>
+    <div class="example-box">
+Example 1: Multiply (2x + 3)(x - 1) using FOIL
+
+F (First): 2x · x = 2x²
+O (Outer): 2x · (-1) = -2x
+I (Inner): 3 · x = 3x
+L (Last): 3 · (-1) = -3
+
+Combine: 2x² - 2x + 3x - 3 = 2x² + x - 3
+
+Example 2: Multiply (x + 2)(x² + 3x - 5)
+
+Distribute (x + 2) to each term:
+  x(x² + 3x - 5) + 2(x² + 3x - 5)
+  = x³ + 3x² - 5x + 2x² + 6x - 10
+  = x³ + 5x² + x - 10
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Factoring Techniques</h2>
+    <p>
+      Factoring is the process of breaking down a polynomial into simpler factors that multiply to give the original polynomial. 
+      This is crucial for solving equations and simplifying expressions. We can think of factoring as the inverse of multiplication.
+    </p>
+    <p>
+      <strong>Technique 1: Greatest Common Factor (GCF)</strong> - Find the largest factor that divides all terms.
+    </p>
+    <div class="example-box">
+Example 1: Factor 6x² + 9x
+
+Find GCF of coefficients: GCF(6, 9) = 3
+Find GCF of variables: GCF(x², x) = x
+
+GCF = 3x
+
+Factor out 3x:
+  6x² + 9x = 3x(2x + 3)
+
+Verify: 3x(2x + 3) = 6x² + 9x ✓
+
+Example 2: Factor 12a³b² + 8a²b + 4ab
+
+GCF of coefficients: GCF(12, 8, 4) = 4
+GCF of variables: GCF(a³b², a²b, ab) = ab
+
+GCF = 4ab
+
+Factor out 4ab:
+  12a³b² + 8a²b + 4ab = 4ab(3a²b + 2a + 1)
+    </div>
+    <p>
+      <strong>Technique 2: Difference of Squares</strong> - x² - y² = (x + y)(x - y)
+    </p>
+    <div class="example-box">
+Pattern: a² - b² = (a + b)(a - b)
+
+Example 1: Factor x² - 9
+
+Recognize: x² - 9 = x² - 3²
+
+Apply formula:
+  x² - 9 = (x + 3)(x - 3)
+
+Verify: (x + 3)(x - 3) = x² - 3x + 3x - 9 = x² - 9 ✓
+
+Example 2: Factor 4a² - 25b²
+
+Recognize: 4a² - 25b² = (2a)² - (5b)²
+
+Apply formula:
+  4a² - 25b² = (2a + 5b)(2a - 5b)
+
+Verify: (2a + 5b)(2a - 5b) = 4a² - 10ab + 10ab - 25b² = 4a² - 25b² ✓
+    </div>
+    <p>
+      <strong>Technique 3: Trinomial Factoring</strong> - For x² + bx + c, find two numbers that multiply to c and add to b.
+    </p>
+    <div class="example-box">
+Example 1: Factor x² + 7x + 12
+
+We need two numbers that:
+  - Multiply to 12
+  - Add to 7
+  
+  Factors of 12: 1·12, 2·6, 3·4
+  Which pair adds to 7? 3 + 4 = 7 ✓
+
+Factor:
+  x² + 7x + 12 = (x + 3)(x + 4)
+
+Verify: (x + 3)(x + 4) = x² + 4x + 3x + 12 = x² + 7x + 12 ✓
+
+Example 2: Factor x² - 5x + 6
+
+We need two numbers that:
+  - Multiply to 6
+  - Add to -5
+  
+  Factors of 6: 1·6, 2·3
+  Which pair adds to -5? (-2) + (-3) = -5 ✓
+
+Factor:
+  x² - 5x + 6 = (x - 2)(x - 3)
+
+Verify: (x - 2)(x - 3) = x² - 3x - 2x + 6 = x² - 5x + 6 ✓
+    </div>
+    <p>
+      <strong>Technique 4: Grouping</strong> - Group terms in pairs and factor out common factors from each pair.
+    </p>
+    <div class="example-box">
+Example: Factor 2x³ + 4x² + 3x + 6
+
+Group into pairs:
+  (2x³ + 4x²) + (3x + 6)
+
+Factor each group:
+  2x²(x + 2) + 3(x + 2)
+
+Factor out common binomial (x + 2):
+  (x + 2)(2x² + 3)
+
+Verify: (x + 2)(2x² + 3) = 2x³ + 3x + 4x² + 6 = 2x³ + 4x² + 3x + 6 ✓
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Rational Expressions</h2>
+    <p>
+      A rational expression is a fraction where the numerator and denominator are polynomials. Rational expressions follow 
+      the same rules as numerical fractions.
+    </p>
+    <p>
+      <strong>Simplifying Rational Expressions:</strong> Factor the numerator and denominator, then cancel common factors.
+    </p>
+    <div class="example-box">
+Example: Simplify (x² - 4) / (x² - 2x)
+
+Factor numerator: x² - 4 = (x + 2)(x - 2)
+Factor denominator: x² - 2x = x(x - 2)
+
+Cancel common factor (x - 2):
+  (x + 2)(x - 2) / (x(x - 2)) = (x + 2) / x
+
+Simplified form: (x + 2) / x, where x ≠ 0, 2
+    </div>
+    <p>
+      <strong>Operations with Rational Expressions:</strong> The processes are similar to numeric fractions.
+    </p>
+    <div class="example-box">
+Addition: (2x)/(x + 1) + (3)/(x + 1) = (2x + 3)/(x + 1)
+
+Multiplication: (x / (x + 2)) · ((x + 2) / x²) = 1/x
+
+Division: (x² - 9) / (x + 2) ÷ (x - 3) / (x + 2)
+  = (x² - 9) / (x + 2) · (x + 2) / (x - 3)
+  = (x² - 9) / (x - 3)
+  = (x + 3)(x - 3) / (x - 3)
+  = x + 3
+    </div>
+  </div>
+
+  <!-- Flashcard Section -->
+  <div class="flashcard-section">
+    <h2>📚 Test Your Algebra Knowledge with Flashcards</h2>
+    
+    <div class="mode-selector">
+      <button class="mode-btn active" onclick="setDifficulty('easy')">Easy Mode (10 Cards)</button>
+      <button class="mode-btn" onclick="setDifficulty('hard')">Hard Mode (50 Cards)</button>
+    </div>
+
+    <div class="flashcard-progress">
+      <div>Card <span id="currentCard">1</span> of <span id="totalCards">10</span></div>
+      <div class="progress-bar">
+        <div class="progress-correct" id="correctBar" style="width: 0%;">
+          <span id="correctText">0</span>
+        </div>
+        <div class="progress-wrong" id="wrongBar" style="width: 0%;">
+          <span id="wrongText">0</span>
+        </div>
+      </div>
+      <div style="margin-top: 10px;">
+        <span style="color: #22c55e; font-weight: 600;">✓ Correct: <span id="correctCount">0</span></span> | 
+        <span style="color: #ef4444; font-weight: 600;">✗ Wrong: <span id="wrongCount">0</span></span>
+      </div>
+    </div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-content" id="cardContent">Click to reveal answer</div>
+      </div>
+    </div>
+
+    <div class="flashcard-buttons">
+      <button onclick="markWrong()">❌ Wrong</button>
+      <button onclick="markCorrect()">✓ Correct</button>
+      <button onclick="nextCard()">Next Card</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number" id="finalCorrect">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="finalWrong">0</div>
+        <div class="stat-label">Wrong</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="finalPercent">0%</div>
+        <div class="stat-label">Score</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="button-container">
+  <a href="math.html" style="text-decoration:none;">
+    <button>Back to Math</button>
+  </a>
+  <a href="learning.html" style="text-decoration:none;">
+    <button>Home</button>
+  </a>
+</div>
+
+<script>
+  const easyCards = [
+    { question: "What is the solution to: 2x + 4 = 10?", answer: "x = 3" },
+    { question: "Simplify: 5x + 3x", answer: "8x" },
+    { question: "What is the solution to: x - 7 = 10?", answer: "x = 17" },
+    { question: "Expand: 2(x + 3)", answer: "2x + 6" },
+    { question: "Factor: x² + 5x + 6", answer: "(x + 2)(x + 3)" },
+    { question: "What is a variable in algebra?", answer: "A symbol representing an unknown quantity" },
+    { question: "Solve: 4x = 20", answer: "x = 5" },
+    { question: "What are like terms?", answer: "Terms with the same variable and exponent" },
+    { question: "Solve: x/3 = 12", answer: "x = 36" },
+    { question: "What is the degree of 3x⁵ + 2x³ - 1?", answer: "5" }
+  ];
+
+  const hardCards = [
+    ...easyCards,
+    { question: "Solve: x² - 7x + 12 = 0", answer: "x = 3 or x = 4" },
+    { question: "What is the discriminant formula?", answer: "b² - 4ac" },
+    { question: "Factor completely: x² - 16", answer: "(x + 4)(x - 4)" },
+    { question: "Solve the system: x + y = 5, x - y = 1", answer: "x = 3, y = 2" },
+    { question: "Simplify: (x² + 3x + 2)/(x + 1)", answer: "x + 2" },
+    { question: "What does FOIL stand for?", answer: "First, Outer, Inner, Last" },
+    { question: "Factor: 2x² + 5x + 3", answer: "(2x + 3)(x + 1)" },
+    { question: "Solve: |x - 3| = 5", answer: "x = 8 or x = -2" },
+    { question: "What is a monomial?", answer: "A polynomial with one term" },
+    { question: "Simplify: √(x⁸)", answer: "x⁴" },
+    { question: "Solve: 3x² - 12 = 0", answer: "x = 2 or x = -2" },
+    { question: "What is the vertex form of a quadratic?", answer: "y = a(x - h)² + k" },
+    { question: "Expand: (x + 2)²", answer: "x² + 4x + 4" },
+    { question: "Solve: (x - 3)² = 16", answer: "x = 7 or x = -1" },
+    { question: "What is synthetic division?", answer: "A method for dividing polynomials by linear factors" },
+    { question: "Factor: x³ - 8", answer: "(x - 2)(x² + 2x + 4)" },
+    { question: "Solve: 2x + 3 = x + 8", answer: "x = 5" },
+    { question: "What is a coefficient?", answer: "The number multiplying a variable" },
+    { question: "Simplify: (x + 3)(x - 3)", answer: "x² - 9" },
+    { question: "Solve: 5(x - 2) = 3(x + 4)", answer: "x = 11" },
+    { question: "Factor by grouping: ax + ay + bx + by", answer: "a(x + y) + b(x + y) = (a + b)(x + y)" },
+    { question: "What is a trinomial?", answer: "A polynomial with three terms" },
+    { question: "Solve: x² + 2x - 8 = 0", answer: "x = 2 or x = -4" },
+    { question: "What is the Zero Product Property?", answer: "If a·b = 0, then a = 0 or b = 0" },
+    { question: "Simplify: (2x + 3)² - (x + 1)²", answer: "3x² + 10x + 8" },
+    { question: "What is a rational expression?", answer: "A fraction with polynomials in numerator and denominator" },
+    { question: "Solve: x/(x-2) = 3/(x+1)", answer: "x = -6/2 or x = -3" },
+    { question: "Factor: 4a² - 9b²", answer: "(2a + 3b)(2a - 3b)" },
+    { question: "What does it mean to rationalize?", answer: "To remove radicals from the denominator" },
+    { question: "Expand: (2x + 3)(x² - x + 1)", answer: "2x³ + x² - x + 3" },
+    { question: "Solve: 2x² + 8x = 0", answer: "x = 0 or x = -4" },
+    { question: "What is the GCF of 12x³ and 8x²?", answer: "4x²" },
+    { question: "Complete the square: x² + 6x + ?", answer: "9 (x² + 6x + 9 = (x + 3)²)" },
+    { question: "Solve: 1/x + 1/(x+1) = 1", answer: "x = (1 ± √5)/2" },
+    { question: "Factor: x⁴ - 1", answer: "(x² + 1)(x + 1)(x - 1)" },
+    { question: "What is the additive inverse of -5x?", answer: "5x" },
+    { question: "Simplify: (x² - 4)/(x - 2)", answer: "x + 2" },
+    { question: "Solve using quadratic formula: x² - 4x - 5 = 0", answer: "x = 5 or x = -1" },
+    { question: "What is the multiplicative inverse of 3x?", answer: "1/(3x)" },
+    { question: "Factor: x² + 10x + 25", answer: "(x + 5)²" },
+    { question: "Solve: 3x² + 6x - 9 = 0", answer: "x = 1 or x = -3" },
+    { question: "Expand: (x - 1)³", answer: "x³ - 3x² + 3x - 1" },
+    { question: "What is the remainder when x² + 3x + 7 is divided by (x + 2)?", answer: "5" },
+    { question: "Solve: x² = 16", answer: "x = 4 or x = -4" },
+    { question: "Factor: 3x² - 12x + 12", answer: "3(x - 2)²" }
+  ];
+
+  let currentDifficulty = 'easy';
+  let cards = [...easyCards];
+  let currentIndex = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let isFlipped = false;
+
+  function setDifficulty(difficulty) {
+    currentDifficulty = difficulty;
+    cards = difficulty === 'easy' ? [...easyCards] : [...hardCards];
+    currentIndex = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    isFlipped = false;
+    
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    document.getElementById('totalCards').textContent = cards.length;
+    displayCard();
+    updateStats();
+  }
+
+  function displayCard() {
+    if (currentIndex < cards.length) {
+      const card = cards[currentIndex];
+      document.getElementById('cardContent').textContent = card.question;
+      document.getElementById('currentCard').textContent = currentIndex + 1;
+      document.getElementById('flashcard').classList.remove('flipped');
+      isFlipped = false;
+    }
+  }
+
+  function flipCard() {
+    if (currentIndex < cards.length) {
+      const card = cards[currentIndex];
+      document.getElementById('cardContent').textContent = isFlipped ? card.question : card.answer;
+      document.getElementById('flashcard').classList.toggle('flipped');
+      isFlipped = !isFlipped;
+    }
+  }
+
+  function markCorrect() {
+    correctCount++;
+    updateStats();
+    nextCard();
+  }
+
+  function markWrong() {
+    wrongCount++;
+    updateStats();
+    nextCard();
+  }
+
+  function nextCard() {
+    currentIndex++;
+    if (currentIndex >= cards.length) {
+      document.getElementById('flashcard').innerHTML = '<div class="flashcard-content">Study Complete!</div>';
+      document.getElementById('currentCard').textContent = cards.length;
+    } else {
+      displayCard();
+    }
+  }
+
+  function updateStats() {
+    const total = correctCount + wrongCount;
+    const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+    document.getElementById('correctCount').textContent = correctCount;
+    document.getElementById('wrongCount').textContent = wrongCount;
+    document.getElementById('finalCorrect').textContent = correctCount;
+    document.getElementById('finalWrong').textContent = wrongCount;
+    document.getElementById('finalPercent').textContent = percentage + '%';
+
+    if (total > 0) {
+      const correctWidth = (correctCount / (cards.length || 1)) * 100;
+      const wrongWidth = (wrongCount / (cards.length || 1)) * 100;
+      document.getElementById('correctBar').style.width = correctWidth + '%';
+      document.getElementById('wrongBar').style.width = wrongWidth + '%';
+      document.getElementById('correctText').textContent = correctCount;
+      document.getElementById('wrongText').textContent = wrongCount;
+    }
+  }
+
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+
+  displayCard();
+</script>
+
+</body>
+</html>

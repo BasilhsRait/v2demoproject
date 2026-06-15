@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sui discipulus — Trading</title>
+<style>
+
+  /* theme variables (light by default) */
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+  }
+
+  /* dark theme */
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+  }
+
+  /* easier layout + predictable sizing */
+  * { box-sizing: border-box; }
+
+  /* Top bar (unchanged behavior) */
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:rgba(51,65,85,1); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; color:rgba(51,65,85,1); }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  button {
+    --color: #560abd;
+    font-family: inherit;
+    display: inline-block;
+    width: 8em;
+    height: 2.6em;
+    line-height: 2.5em;
+    margin: 20px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border: 2px solid var(--color);
+    transition: color 0.5s;
+    z-index: 1;
+    font-size: 17px;
+    border-radius: 6px;
+    font-weight: 500;
+    color: var(--color);
+  }
+
+  button:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background: var(--color);
+    height: 150px;
+    width: 200px;
+    border-radius: 50%;
+  }
+
+  button:hover {
+    color: #fff;
+  }
+
+  button:before {
+    top: 100%;
+    left: 100%;
+    transition: all 0.7s;
+  }
+
+  button:hover:before {
+    top: -30px;
+    left: -30px;
+  }
+
+  button:active:before {
+    background: #3a0ca3;
+    transition: background 0s;
+  }
+
+  /* ------- Toggle: robust sizing with CSS variables ------- */
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .content {
+    padding: 40px;
+    text-align: left;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .category-card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    transition: transform .2s;
+  }
+
+  .category-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .learn-btn {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio" onclick="window.location.href='learning.html'"><span class="name">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio" onclick="window.location.href='philosophy.html'"><span class="name">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio" onclick="window.location.href='math.html'"><span class="name">Math</span></label>
+  <label class="radio"><input type="radio" name="radio" onclick="window.location.href='programming.html'"><span class="name">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio" checked><span class="name">Trading</span></label>
+</div>
+
+<div class="content">
+  <h1>Trading</h1>
+  <p>Choose a trading type to learn:</p>
+
+  <div class="categories-grid">
+    <div class="category-card">
+      <h3>📊 Stock Trading</h3>
+      <p>Learn to trade stocks and equity markets</p>
+      <a href="trading-stocks.html" style="text-decoration:none;">
+        <button class="learn-btn">Learn</button>
+      </a>
+    </div>
+
+    <div class="category-card">
+      <h3>💱 Forex Trading</h3>
+      <p>Master currency trading</p>
+      <a href="trading-forex.html" style="text-decoration:none;">
+        <button class="learn-btn">Learn</button>
+      </a>
+    </div>
+
+    <div class="category-card">
+      <h3>₿ Crypto Trading</h3>
+      <p>Trade cryptocurrencies and digital assets</p>
+      <a href="trading-crypto.html" style="text-decoration:none;">
+        <button class="learn-btn">Learn</button>
+      </a>
+    </div>
+
+    <div class="category-card">
+      <h3>🔄 Options Trading</h3>
+      <p>Explore options and derivatives</p>
+      <a href="trading-options.html" style="text-decoration:none;">
+        <button class="learn-btn">Learn</button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div style="text-align:center; margin-top:50px; padding:40px;">
+  <a href="learning.html" style="text-decoration:none;">
+    <button style="background:var(--text); color:var(--bg); border:2px solid var(--text); cursor:pointer; padding:10px 20px; border-radius:6px; font-weight:600;">Home</button>
+  </a>
+</div>
+
+<script>
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+</script>
+
+</body>
+</html>

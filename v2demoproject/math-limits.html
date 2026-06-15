@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Limits — Sui Discipulus</title>
+<style>
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+  }
+
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:rgba(51,65,85,1); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; color:rgba(51,65,85,1); }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    padding-bottom: 100px;
+    font-family: Arial, sans-serif;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: left;
+  }
+
+  h1, h2 { text-align: center; }
+
+  .lesson-section {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .example-box {
+    background: var(--topbar-bg);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-family: 'Courier New', monospace;
+    border-left: 5px solid var(--text);
+  }
+
+  .button-container {
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  button {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin: 10px;
+  }
+
+  button:hover { opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='learning.html'">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='philosophy.html'">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio" checked><span class="name" onclick="window.location.href='math.html'">Math</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='programming.html'">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='trading.html'">Trading</span></label>
+</div>
+
+<div class="content">
+  <h1>📍 Understanding Limits</h1>
+
+  <div class="lesson-section">
+    <h2>What is a Limit?</h2>
+    <p>
+      A limit is the value that a function approaches as the input approaches some value. 
+      Limits are the foundation of calculus and help us understand what happens to a function 
+      near a specific point, even if the function is not defined at that point.
+    </p>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Basic Concept</h2>
+    <p>
+      When we say "the limit of f(x) as x approaches a is L," we mean that as x gets closer and closer to a, 
+      the function values f(x) get closer and closer to L. We write this as:
+    </p>
+    <div class="example-box">
+      lim f(x) = L
+      x→a
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Simple Example</h2>
+    <p>Consider the function f(x) = x + 2</p>
+    <div class="example-box">
+      As x approaches 3:<br>
+      f(2.9) = 4.9<br>
+      f(2.99) = 4.99<br>
+      f(2.999) = 4.999<br>
+      f(3) = 5<br><br>
+      So: lim (x + 2) = 5 as x → 3
+    </div>
+  </div>
+
+  <div class="lesson-section">
+    <h2>One-Sided Limits</h2>
+    <p>
+      <strong>Left-hand limit:</strong> The limit as x approaches a from values less than a<br>
+      <strong>Right-hand limit:</strong> The limit as x approaches a from values greater than a<br><br>
+      For a limit to exist, both left-hand and right-hand limits must exist and be equal.
+    </p>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Limit Rules</h2>
+    <ul>
+      <li><strong>Sum Rule:</strong> lim[f(x) + g(x)] = lim f(x) + lim g(x)</li>
+      <li><strong>Product Rule:</strong> lim[f(x) · g(x)] = lim f(x) · lim g(x)</li>
+      <li><strong>Quotient Rule:</strong> lim[f(x)/g(x)] = lim f(x) / lim g(x) (if lim g(x) ≠ 0)</li>
+      <li><strong>Power Rule:</strong> lim[f(x)]ⁿ = [lim f(x)]ⁿ</li>
+    </ul>
+  </div>
+
+  <div class="lesson-section">
+    <h2>Key Takeaways</h2>
+    <ul>
+      <li>Limits describe the behavior of functions near a point</li>
+      <li>A function doesn't need to be defined at a point for the limit to exist there</li>
+      <li>Limits are essential for understanding derivatives and continuity</li>
+      <li>Use algebraic manipulation to find limits of complex functions</li>
+    </ul>
+  </div>
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="button-container">
+  <a href="math-limits-quiz.html" style="text-decoration:none;">
+    <button>Take Quiz</button>
+  </a>
+  <a href="math-calculus.html" style="text-decoration:none;">
+    <button>Back to Calculus</button>
+  </a>
+  <a href="learning.html" style="text-decoration:none;">
+    <button>Home</button>
+  </a>
+</div>
+
+<script>
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+</script>
+
+</body>
+</html>

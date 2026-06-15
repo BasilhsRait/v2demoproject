@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book-Recomendations</title>
+<style>
+  /* theme variables (light by default) */
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+    --body-bg: #706262;
+  }
+
+  /* dark theme */
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+    --body-bg: #1a1a1a;
+  }
+
+  /* easier layout + predictable sizing */
+  * { box-sizing: border-box; }
+
+  /* Top bar (unchanged behavior) */
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:var(--text); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  button {
+    --color: #560abd;
+    font-family: inherit;
+    display: inline-block;
+    width: 8em;
+    height: 2.6em;
+    line-height: 2.5em;
+    margin: 20px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border: 2px solid var(--color);
+    transition: color 0.5s;
+    z-index: 1;
+    font-size: 17px;
+    border-radius: 6px;
+    font-weight: 500;
+    color: var(--color);
+  }
+
+  button:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background: var(--color);
+    height: 150px;
+    width: 200px;
+    border-radius: 50%;
+  }
+
+  button:hover {
+    color: #fff;
+  }
+
+  button:before {
+    top: 100%;
+    left: 100%;
+    transition: all 0.7s;
+  }
+
+  button:hover:before {
+    top: -30px;
+    left: -30px;
+  }
+
+  button:active:before {
+    background: #3a0ca3;
+    transition: background 0s;
+  }
+
+  /* ------- Toggle: robust sizing with CSS variables ------- */
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .book-container {
+    background-color: var(--body-bg);
+    color: var(--text);
+  }
+
+  .book-card {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+  }
+</style>
+</head>
+<body>
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='learning.html'">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='philosophy.html'">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='math.html'">Math</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='programming.html'">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='trading.html'">Trading</span></label>
+</div>
+<br>
+<br>
+<b>This is a part of the site that I would love to share with you
+and tell you all the books that I read that really helped me open
+my eyes on the world and make me become the best version of my self</b><p>
+<br>
+
+<div class="book-container" style="padding: 40px;">
+
+  <h1 style="text-align:center;">Top 10 Self-Improvement Books You Must Read</h1>
+
+  <div style="max-width:800px; margin:0 auto;">
+
+    <!-- 1 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/1200x/29/89/56/2989569e206c20a18f8d3b748c445795.jpg" alt="The Subtle Art of Not Giving a F*ck" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>1. The Subtle Art of Not Giving a F*ck – Mark Manson</h2>
+        <p>
+          <strong>My thoughts:</strong> This book was one of the first books that i read that taught me,on how to care less on things that I can not control.Showed me on how to live more freely from and be trapped in with my emotions letting them control me."You control the outcome,not your emotions"
+        </p>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/736x/2f/e2/4d/2fe24d4e4abd0286f48a590566b87545.jpg" alt="Meditations Marcus Aurelius" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>2. Meditations – Marcus Aurelius</h2>
+        <p>
+          <strong>My thoughts:</strong>This book personaly was a life changer for me,when i began reading i was so lost with me who i was and what i was doing.And then i got intruduced to the way of stoicim that shows you how to be more kinder to people to understand them better and for you to be better then last day
+        </p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/736x/72/df/7b/72df7b9a1cb427b041c6a826eafebc4c.jpg" alt="The Laws of Human Nature – Robert Greene" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>3. The Laws of Human Nature – Robert Greene</h2>
+        <p>
+          <strong>My thoughts:</strong>This book showed allot of things how human think and act, and made me understood that all of us in our life where a mask when we are around people. And it showed me how to see under it and make me understand more about human nature and more about own emotions
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/736x/23/c7/e8/23c7e84784cc246b11c774ac06f001d7.jpg" alt="The 48 Laws of Power – Robert Greene" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>4.The 48 Laws of Power – Robert Greene</h2>
+        <p>
+          <strong>My thoughts:</strong>This book is from the same autor but this time in this book he talks about manipulation,on how people manipulate eachother in the wolrd of power.For me  i use it on how to escape from people wanting to manipulate me. But with this book there two road u use its power to gain power or use it to let me have power over you.
+        </p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/1200x/90/cf/37/90cf37dcbaf54413cb41d60e4b3c45b5.jpg" alt="The Daily Stoic – Ryan Holiday" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>5.The Daily Stoic – Ryan Holiday</h2>
+        <p>
+          <strong>My thoughts:</strong>This one is my personal favourite I read this as much as i can and its easy to read .Each day for a whole year,you have a stoic quote from a philosopher one day it can be from Plato or from another day it can be Seneca and under you have Ryan Holiday,Modernizing there words so you can understand the quote better
+        </p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://m.media-amazon.com/images/I/81tEgsxpNZS.jpg" alt="Surrounded by Idiots" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>6. Surrounded by Idiots – Thomas Erikson</h2>
+        <p>
+          <strong>My thoughts:</strong>Now this book is don't judge a book by its cover this book talks to you about different personality types using colours and helps you how to understand each person better and tell you how to read them
+        </p>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://i.pinimg.com/1200x/e1/c8/b0/e1c8b06af32b549cd0e065030b2e174b.jpg" alt="Ultralearning" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>7. Ultralearning – Scott H. Young</h2>
+        <p>
+          <strong>My thoughts:</strong>Well this showed me how to take a hard topic that is hard to learn and showed me a easier way to learn it and more efficient way, And also how to remember better on things that i learned about
+        </p>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://m.media-amazon.com/images/I/91bYsX41DVL.jpg" alt="Atomic Habits" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>8. Atomic Habits – James Clear</h2>
+        <p>
+          <strong>My thoughts:</strong>For a long time i had trouble with having healthy habits and how i can set them better, with this book that is easy to read and understand. Learned better on how to make new habits and habits that stay and don't fade away
+        </p>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://m.media-amazon.com/images/I/71UypkUjStL.jpg" alt="Think and Grow Rich – Napoleon Hill" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>9.Think and Grow Rich – Napoleon Hill</h2>
+        <p>
+          <strong>My thoughts:</strong>Well on this one its like surrounded by idiots with the tittle i mean,Here it tell you how to manifest the things that you deisre the most and how to obtain wealth and what are the test you will go through to get there
+        </p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="book-card" style="display: flex; align-items: center; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+      <div style="flex: 0 0 200px; margin-right: 20px;">
+        <img src="https://m.media-amazon.com/images/I/81bsw6fnUiL.jpg" alt="Rich Dad Poor Dad" width="200" style="border-radius: 8px;">
+      </div>
+      <div style="flex: 1;">
+        <h2>Rich Dad Poor Dad – Robert T. Kiyosaki</h2>
+        <p>
+          <strong>My thoughts:</strong> This book completely changed how I see money. It's not just about earning — it's about building assets, thinking like an investor, and understanding how the rich use money differently. It motivates you to focus on financial education, not just working for a paycheck.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div style="text-align:center; margin-top:50px; padding:40px;">
+  <a href="learning.html" style="text-decoration:none;">
+    <button>Home</button>
+  </a>
+</div>
+
+<script>
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+</script>
+
+</body>
+</html>

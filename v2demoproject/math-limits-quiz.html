@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Limits Quiz — Sui Discipulus</title>
+<style>
+  :root {
+    --bg: white;
+    --text: rgba(51,65,85,1);
+    --topbar-bg: #EEE;
+    --card-bg: #fff;
+    --toggle-border: #28292c;
+    --toggle-bg: #28292c;
+    --slider-checked: #d8dbe0;
+    --knob: #28292c;
+    --knob-highlight: #d8dbe0;
+  }
+
+  .dark {
+    --bg: #101216;
+    --text: #e6eef6;
+    --topbar-bg: #222429;
+    --card-bg: #1a1d22;
+    --toggle-border: #e6eef6;
+    --toggle-bg: #e6eef6;
+    --slider-checked: #2b2f36;
+    --knob: #e6eef6;
+    --knob-highlight: rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  .radio-inputs {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    border-radius: .5rem;
+    background: var(--topbar-bg);
+    padding: .25rem;
+    width: 90%;
+    max-width: 900px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,.1);
+  }
+  .radio { flex: 1; text-align:center; }
+  .radio input { display:none; }
+  .name { padding:.5rem 0; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.5rem; transition:.15s; color:rgba(51,65,85,1); }
+  .radio input:checked + .name { background:var(--card-bg); font-weight:600; color:rgba(51,65,85,1); }
+
+  body {
+    margin: 0;
+    padding-top: 80px;
+    padding-bottom: 100px;
+    font-family: Arial, sans-serif;
+    transition: background-color .25s, color .25s;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .toggle-switch {
+    --w: 100px;
+    --h: 50px;
+    --knob: 25px;
+    --pad: calc((var(--h) - var(--knob)) / 2);
+
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    width: var(--w);
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .switch-label {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    border-radius: calc(var(--h) / 2);
+    border: 3px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .checkbox { display: none; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: background-color .25s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: inset 12px -4px 0 0 var(--knob-highlight);
+    transition: left .25s, box-shadow .25s, transform .25s;
+  }
+
+  .checkbox:checked ~ .slider {
+    background-color: var(--slider-checked);
+  }
+
+  .checkbox:checked ~ .slider::before {
+    left: calc(100% - var(--knob) - var(--pad));
+    box-shadow: none;
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  h1 { text-align: center; }
+
+  .quiz-question {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  .option {
+    margin: 10px 0;
+    padding: 10px;
+    border: 2px solid var(--topbar-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .option:hover {
+    background: var(--topbar-bg);
+  }
+
+  .option input {
+    margin-right: 10px;
+  }
+
+  .button-container {
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  button {
+    background: var(--text);
+    color: var(--bg);
+    border: 2px solid var(--text);
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin: 10px;
+  }
+
+  button:hover { opacity: 0.8; }
+
+  .result {
+    display: none;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 30px;
+  }
+
+  .result.show {
+    display: block;
+  }
+
+  .result.pass {
+    color: #22c55e;
+  }
+
+  .result.fail {
+    color: #ef4444;
+  }
+</style>
+</head>
+<body>
+
+<div class="radio-inputs">
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='learning.html'">Physical &amp; Mental Health</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='philosophy.html'">Philosophy</span></label>
+  <label class="radio"><input type="radio" name="radio" checked><span class="name" onclick="window.location.href='math.html'">Math</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='programming.html'">Programming</span></label>
+  <label class="radio"><input type="radio" name="radio"><span class="name" onclick="window.location.href='trading.html'">Trading</span></label>
+</div>
+
+<div class="content">
+  <h1>📍 Limits Quiz</h1>
+  <p style="text-align:center;">Test your understanding of limits. Answer all questions and click Submit.</p>
+
+  <form id="quizForm">
+    <div class="quiz-question">
+      <div class="question-text">Question 1: What is the limit of f(x) = 2x + 1 as x approaches 3?</div>
+      <label class="option"><input type="radio" name="q1" value="7"> 7</label>
+      <label class="option"><input type="radio" name="q1" value="6"> 6</label>
+      <label class="option"><input type="radio" name="q1" value="5"> 5</label>
+      <label class="option"><input type="radio" name="q1" value="8"> 8</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="question-text">Question 2: A limit exists if:</div>
+      <label class="option"><input type="radio" name="q2" value="left"> Only the left-hand limit exists</label>
+      <label class="option"><input type="radio" name="q2" value="both"> Both left-hand and right-hand limits exist and are equal</label>
+      <label class="option"><input type="radio" name="q2" value="right"> Only the right-hand limit exists</label>
+      <label class="option"><input type="radio" name="q2" value="defined"> The function is defined at that point</label>
+    </div>
+
+    <div class="quiz-question">
+      <div class="question-text">Question 3: What is lim (x² - 1)/(x - 1) as x approaches 1?</div>
+      <label class="option"><input type="radio" name="q3" value="0"> 0</label>
+      <label class="option"><input type="radio" name="q3" value="2"> 2</label>
+      <label class="option"><input type="radio" name="q3" value="1"> 1</label>
+      <label class="option"><input type="radio" name="q3" value="undefined"> Undefined</label>
+    </div>
+
+    <div class="button-container">
+      <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+    </div>
+  </form>
+
+  <div id="result" class="result"></div>
+</div>
+
+<div class="toggle-switch">
+  <label class="switch-label">
+    <input id="bgToggle" class="checkbox" type="checkbox">
+    <span class="slider"></span>
+  </label>
+</div>
+
+<div class="button-container" id="navButtons">
+  <a href="math-limits.html" style="text-decoration:none;">
+    <button>Back to Lesson</button>
+  </a>
+  <a href="learning.html" style="text-decoration:none;">
+    <button>Home</button>
+  </a>
+</div>
+
+<script>
+  function submitQuiz() {
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+
+    if (!q1 || !q2 || !q3) {
+      alert('Please answer all questions');
+      return;
+    }
+
+    let score = 0;
+    if (q1.value === '7') score++;
+    if (q2.value === 'both') score++;
+    if (q3.value === '2') score++;
+
+    const resultDiv = document.getElementById('result');
+    const percentage = (score / 3) * 100;
+
+    resultDiv.classList.add('show');
+    if (percentage >= 70) {
+      resultDiv.classList.add('pass');
+      resultDiv.classList.remove('fail');
+      resultDiv.innerHTML = `✅ Congratulations! You scored ${score}/3 (${percentage.toFixed(0)}%)<br>You've mastered limits!`;
+    } else {
+      resultDiv.classList.add('fail');
+      resultDiv.classList.remove('pass');
+      resultDiv.innerHTML = `❌ You scored ${score}/3 (${percentage.toFixed(0)}%)<br>Review the lesson and try again!`;
+    }
+
+    document.getElementById('quizForm').style.display = 'none';
+  }
+
+  const toggle = document.getElementById('bgToggle');
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    toggle.checked = isDark;
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e){}
+  }
+
+  (function initTheme() {
+    const saved = (function() {
+      try { return localStorage.getItem('theme'); } catch(e) { return null; }
+    })();
+    if(saved === 'dark') applyTheme(true);
+    else if(saved === 'light') applyTheme(false);
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
+    }
+  })();
+
+  toggle.addEventListener('change', function() {
+    applyTheme(this.checked);
+  });
+</script>
+
+</body>
+</html>
